@@ -1,10 +1,18 @@
 from __future__ import annotations
 
 import os
+import re
 import signal
 
 import pyte
 from ptyprocess import PtyProcess
+
+# CSI sequences with private-parameter prefixes (<, =, >, ?) followed by SGR
+# final byte 'm'. pyte doesn't understand the private marker and misinterprets
+# the numeric params as real SGR codes (e.g. >4;1m → underline+bold).
+# Strip these before feeding to pyte; they're protocol negotiation bytes
+# (kitty keyboard protocol, etc.) that don't affect screen content.
+_PRIVATE_SGR_RE = re.compile(rb"\x1b\[[><=?][^a-zA-Z]*m")
 
 
 class PtySession:
@@ -23,7 +31,8 @@ class PtySession:
         self.cols = cols
         self.env = env
         self.cwd = cwd
-        self.screen = pyte.Screen(cols, rows)
+        self.screen = pyte.HistoryScreen(cols, rows, history=5000)
+        self.screen.set_mode(pyte.modes.LNM)
         self.stream = pyte.ByteStream(self.screen)
         self.process: PtyProcess | None = None
 
@@ -45,7 +54,7 @@ class PtySession:
 
     def feed(self, data: bytes) -> None:
         """Feed raw bytes from PTY into the pyte terminal emulator."""
-        self.stream.feed(data)
+        self.stream.feed(_PRIVATE_SGR_RE.sub(b"", data))
 
     def write(self, data: bytes) -> None:
         """Write input bytes to the PTY subprocess."""

@@ -2,7 +2,28 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 from pathlib import Path
+
+
+def _detect_shell() -> str:
+    """Return the user's login shell, falling back to zsh then sh."""
+    # 1. Honour an already-set SHELL env var
+    if shell := os.environ.get("SHELL"):
+        return shell
+    # 2. Ask the OS (works on macOS and Linux)
+    try:
+        import pwd
+        entry = pwd.getpwuid(os.getuid())
+        if entry.pw_shell:
+            return entry.pw_shell
+    except Exception:
+        pass
+    # 3. Prefer zsh if available, otherwise sh
+    for candidate in ("/bin/zsh", "/usr/bin/zsh", "/bin/sh"):
+        if os.path.isfile(candidate):
+            return candidate
+    return "sh"
 
 from agentmux.messages import MessageBus
 from agentmux.prompts import generate_agent_context
@@ -95,6 +116,8 @@ class AgentController:
         env["AGENTMUX_BUS_DIR"] = str(self._bus.bus_dir)
         env["AGENTMUX_SESSION_DIR"] = str(self._session_dir)
         env["TERM"] = "xterm-256color"
+        # Ensure SHELL is set so agents inherit the user's shell (zsh, fish, etc.)
+        env.setdefault("SHELL", _detect_shell())
         return env
 
     def get_agent_cmd(self, agent: AgentInfo) -> list[str]:

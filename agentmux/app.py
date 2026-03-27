@@ -36,12 +36,12 @@ class AgentMuxApp(App):
     """
 
     BINDINGS = [
-        Binding("ctrl+shift+n", "new_pane", "New Agent", show=True),
-        Binding("ctrl+shift+w", "close_pane", "Close Pane", show=True),
-        Binding("ctrl+shift+left", "focus_prev", "Prev", show=True),
-        Binding("ctrl+shift+right", "focus_next", "Next", show=True),
-        Binding("ctrl+shift+z", "zoom_pane", "Zoom", show=True),
-        Binding("ctrl+shift+m", "toggle_messages", "Messages", show=True),
+        Binding("ctrl+n", "new_pane", "New Agent", show=True),
+        Binding("ctrl+x", "close_pane", "Close", show=True),
+        Binding("ctrl+left", "focus_prev", "Prev", show=True),
+        Binding("ctrl+right", "focus_next", "Next", show=True),
+        Binding("f11", "zoom_pane", "Zoom", show=True),
+        Binding("f12", "toggle_messages", "Messages", show=True),
     ]
 
     def __init__(

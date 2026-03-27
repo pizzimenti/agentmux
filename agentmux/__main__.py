@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from agentmux.app import AgentMuxApp
+from agentmux.controller import _detect_shell
 
 
 def main() -> None:
@@ -27,7 +28,7 @@ def main() -> None:
         "--cmd",
         type=str,
         default="claude",
-        help="Command to run in each pane (default: claude)",
+        help=f"Command to run in each pane (default: claude). Use --cmd $SHELL to spawn {_detect_shell()} panes.",
     )
     args = parser.parse_args()
 
